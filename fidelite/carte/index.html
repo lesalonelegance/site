@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Carte fidélité · Le Salon Élégance</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,Arial,sans-serif;background:#0c0a0e;color:#f7f0e4;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:400px}
+h1{font-family:'Cormorant Garamond',serif;font-size:30px;color:#d4a94e;text-align:center}
+.by{text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:#e7a3b8;margin-bottom:20px}
+.card{background:linear-gradient(145deg,#1c1820,#0c0a0e);border:1px solid #d4a94e;border-radius:18px;padding:22px;margin-bottom:18px}
+.hello{font-size:18px;margin-bottom:4px}.sub{color:#bbb;font-size:13px;margin-bottom:16px}
+.stamps{display:flex;gap:8px;justify-content:space-between}
+.stamps span{flex:1;aspect-ratio:1;border:2px solid #d4a94e;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stamps span.on{background:#d4a94e;color:#0c0a0e}
+.stamps span.gift{border-style:dashed;font-size:11px;text-align:center;line-height:1.1}
+.full{margin-top:14px;background:#d4a94e;color:#0c0a0e;border-radius:10px;padding:10px;text-align:center;font-weight:600}
+label{display:block;font-size:13px;color:#ccc;margin:12px 0 4px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#1a171d;color:#fff;font-size:16px}
+button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#d4a94e;color:#0c0a0e;font-weight:600;font-size:16px;cursor:pointer}
+button.ghost{background:transparent;color:#d4a94e;border:1px solid #d4a94e}
+button:disabled{opacity:.5}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px;min-height:18px}
+.staff{border-top:1px solid #333;margin-top:26px;padding-top:12px}
+.small{font-size:12px;color:#888;text-align:center;margin-top:16px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Carte fidélité</h1><div class="by">Le Salon Élégance by Ouazzani · Fès</div>
+
+<section id="ask">
+  <label for="tel">Votre numéro de téléphone</label>
+  <input id="tel" type="tel" inputmode="tel" placeholder="06 12 34 56 78" autocomplete="tel">
+  <div id="newBox" hidden><label for="name">Votre prénom</label><input id="name" autocomplete="given-name" placeholder="Prénom"></div>
+  <button id="go">Voir ma carte</button>
+</section>
+
+<section id="view" hidden>
+  <div class="card">
+    <div class="hello" id="hello"></div>
+    <div class="sub" id="sub"></div>
+    <div class="stamps" id="stamps"></div>
+    <div class="full" id="full" hidden></div>
+  </div>
+  <button class="ghost" id="other">Changer de numéro</button>
+</section>
+<div class="err" id="err" role="alert"></div>
+
+<div class="staff">
+  <button class="ghost" id="staffBtn">Espace salon</button>
+  <div id="staffBox" hidden>
+    <label for="pin">Code PIN du salon</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <button id="stamp">+1 tampon</button>
+    <button class="ghost" id="redeem">Donner le cadeau</button>
+    <button class="ghost" id="export">Télécharger toutes les cartes (Excel)</button>
+  </div>
+</div>
+<p class="small">1 tampon par visite · lesalonelegance.com · 05 32 35 94 91</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let tel = '', card = null;
+const store = { get(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+async function call(action, data) {
+  const r = await fetch('/api/carte', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...data }) });
+  const ct = r.headers.get('content-type') || '';
+  if (!ct.includes('json')) { if (r.ok) return r.blob(); throw new Error('Service indisponible, réessayez'); }
+  const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); return j;
+}
+const fail = e => { $('err').textContent = (e && e.message || String(e)).replace(/^(Exception|Error): /, ''); };
+const busy = on => document.querySelectorAll('button').forEach(b => b.disabled = on);
+
+function show(c) {
+  card = c; $('err').textContent = '';
+  $('ask').hidden = true; $('view').hidden = false;
+  $('hello').textContent = 'Bonjour ' + c.name + ' 🌸';
+  const left = c.goal - c.stamps;
+  $('sub').textContent = left > 0 ? `Encore ${left} visite${left > 1 ? 's' : ''} avant votre cadeau : ${c.reward}.` : '';
+  $('stamps').innerHTML = '';
+  for (let i = 1; i <= c.goal; i++) { const s = document.createElement('span'); s.className = i <= c.stamps ? 'on' : ''; s.textContent = i <= c.stamps ? '✓' : i; $('stamps').append(s); }
+  const g = document.createElement('span'); g.className = 'gift'; g.textContent = '🎁 cadeau'; $('stamps').append(g);
+  $('full').hidden = c.stamps < c.goal; $('full').textContent = '🎁 Carte pleine ! ' + c.reward + ' à votre prochaine visite.';
+}
+
+async function lookup() {
+  tel = $('tel').value.trim(); if (!tel) return;
+  busy(true);
+  try {
+    if (!$('newBox').hidden) { show(await call('register', { tel, name: $('name').value })); store.set('tel', tel); return; }
+    const c = await call('get', { tel });
+    if (c) { show(c); store.set('tel', tel); }
+    else { $('newBox').hidden = false; $('go').textContent = 'Créer ma carte'; $('name').focus(); }
+  } catch (e) { fail(e); } finally { busy(false); }
+}
+async function staff(fn) {
+  if (!card) return fail('Ouvrez d\'abord la carte de la cliente');
+  busy(true);
+  try { show(await call(fn, { tel, pin: $('pin').value })); } catch (e) { fail(e); } finally { busy(false); }
+}
+$('go').onclick = lookup;
+$('tel').onkeydown = e => { if (e.key === 'Enter') lookup(); };
+$('other').onclick = () => { $('view').hidden = true; $('ask').hidden = false; $('newBox').hidden = true; $('go').textContent = 'Voir ma carte'; $('tel').value = ''; card = null; };
+$('staffBtn').onclick = () => { $('staffBox').hidden = !$('staffBox').hidden; };
+$('stamp').onclick = () => staff('stamp');
+$('redeem').onclick = () => staff('redeem');
+$('export').onclick = async () => {
+  busy(true);
+  try {
+    const blob = await call('export', { pin: $('pin').value });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'cartes-fidelite.csv'; a.click();
+  } catch (e) { fail(e); } finally { busy(false); }
+};
+const saved = store.get('tel'); if (saved) { $('tel').value = saved; lookup(); }
+</script></body></html>
