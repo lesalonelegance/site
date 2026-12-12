@@ -1,8 +1,0 @@
-{
-  "name": "lesalonelegance-site",
-  "private": true,
-  "description": "Site du Salon Élégance. Dépendance utilisée par functions/api/chat.js (Cloudflare Pages).",
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0"
-  }
-}
