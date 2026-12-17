@@ -115,7 +115,7 @@ a{color:inherit;text-decoration:none}
 
 /* ---------- intro / hero ---------- */
 .hero{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--night)}
-.stage{position:absolute;left:50%;top:44%;width:max(100vw,calc(100svh*1400/765));aspect-ratio:1400/765;transform:translate(-50%,-50%)}
+.stage{position:absolute;left:50%;top:52%;width:max(100vw,calc(100svh*1400/765));aspect-ratio:1400/765;transform:translate(-50%,-50%)}
 .stage>*{position:absolute;inset:0;width:100%;height:100%}
 .cam>*{position:absolute;inset:0;width:100%;height:100%}
 .stage{-webkit-mask:linear-gradient(180deg,#000 72%,transparent);mask:linear-gradient(180deg,#000 72%,transparent)}
@@ -126,7 +126,7 @@ a{color:inherit;text-decoration:none}
 .draw .ink path{fill:none;stroke:var(--cream);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;animation:draw .9s cubic-bezier(.6,0,.2,1) both}
 .draw .sign text{font-family:var(--sans);font-weight:500;fill:transparent;stroke:var(--gold-l);stroke-width:1.2;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.2s ease-out both}
 .draw{animation:fade-out 1.2s ease 3.7s forwards}
-.glow{background:radial-gradient(ellipse 24% 12% at var(--gx) var(--gy),rgba(244,200,115,.55),transparent 70%);mix-blend-mode:screen;opacity:0;animation:tubes 1.3s steps(1) .8s both,breathe 6s ease-in-out 2.4s infinite}
+.glow{background:radial-gradient(ellipse 24% 12% at var(--gx) var(--gy),rgba(244,200,115,.55),transparent 70%);mix-blend-mode:screen;opacity:0;animation:tubes 1.3s steps(1) .8s both}
 @keyframes sk-in{to{opacity:.95}}
 @keyframes wipe{to{-webkit-mask-position:0 0;mask-position:0 0}}
 @keyframes fade-out{to{opacity:0}}
@@ -150,7 +150,7 @@ a{color:inherit;text-decoration:none}
 .seen .hero *,.seen .hero *::after{animation-duration:.01s!important;animation-delay:0s!important}
 .seen .cam>*{position:absolute;inset:0;width:100%;height:100%}
 
-.seen .glow{animation:tubes .01s both,breathe 6s ease-in-out infinite!important}
+.seen .glow{animation:tubes .01s both!important}
 @media (prefers-reduced-motion:reduce){.hero *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
 /* ---------- sections ---------- */
