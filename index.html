@@ -251,8 +251,8 @@ section{position:relative}
 @media (max-width:640px){.visit{padding-bottom:110px}}
 .sticky-call{display:none}
 @media (max-width:640px){.sticky-call{display:flex;position:fixed;z-index:40;left:14px;right:14px;bottom:max(12px,env(safe-area-inset-bottom));gap:10px;opacity:0;transform:translateY(20px);transition:.4s;pointer-events:none}.sticky-call.on{opacity:1;transform:none;pointer-events:auto}.sticky-call a{flex:1;justify-content:center;background:rgba(28,19,22,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.sticky-call a.gold{background:var(--gold)}}
-.hair{position:relative;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse 60% 50% at 50% 40%,#3a2a24,var(--night));touch-action:pan-y}
-.hair-logo{position:absolute;left:50%;top:24%;width:min(52vw,300px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px rgba(224,169,71,.35))}
+.hair{position:relative;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(ellipse 75% 60% at 50% 35%,#9a7a62,#5e4738 55%,#33251f);touch-action:pan-y}
+.hair-logo{position:absolute;left:50%;top:24%;width:min(52vw,300px);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.75)) drop-shadow(0 0 24px rgba(0,0,0,.45))}
 .hair canvas{position:absolute;inset:0;width:100%;height:100%}
 .hair-txt{position:absolute;left:0;right:0;bottom:clamp(40px,9svh,90px);text-align:center;padding:0 22px;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .hair-txt .big{margin:14px auto 14px;max-width:14ch}
@@ -537,7 +537,7 @@ addEventListener('resize',frame); frame();
 </script>
 <script>(()=>{const sec=document.querySelector('.hair');if(!sec)return;const cv=sec.querySelector('canvas'),c=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COLS=['#090605','#0f0a08','#16100c','#1e1611','#281d16','#33251c','#423024','#55402f'];
+const COLS=['#1a110c','#24170f','#2f1f15','#3b281b','#4a3322','#5c412c','#715238','#8a6746'];
 let W,H,G=[],ST=[],run=false,t=0,K=18,drawn=0;const P={x:-999,y:-999,vx:0,vy:0,on:0};
 function build(){const d=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
  const mob=W<700,ng=mob?40:Math.min(96,Math.round(W/14)),per=mob?8:12;G=[];ST=[];
@@ -564,10 +564,10 @@ function draw(){c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.
  // sheen: a soft warm band lighting only the hair pixels
  c.globalCompositeOperation='source-atop';const cy=-H*.55+Math.sin(t*.25)*H*.02,R0=H*1.02;
  const g=c.createRadialGradient(W/2,cy,0,W/2,cy,R0*1.25);
- g.addColorStop(.62,'rgba(150,120,95,0)');g.addColorStop(.7,'rgba(165,135,110,.28)');g.addColorStop(.735,'rgba(235,215,195,.55)');g.addColorStop(.76,'rgba(165,135,110,.25)');g.addColorStop(.84,'rgba(150,120,95,0)');
+ g.addColorStop(.6,'rgba(170,140,110,0)');g.addColorStop(.69,'rgba(190,160,128,.35)');g.addColorStop(.735,'rgba(250,232,210,.7)');g.addColorStop(.77,'rgba(190,160,128,.32)');g.addColorStop(.86,'rgba(170,140,110,0)');
  c.fillStyle=g;c.fillRect(0,0,W,H);
- const g2=c.createLinearGradient(0,0,0,H*.3);g2.addColorStop(0,'rgba(0,0,0,.65)');g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.fillRect(0,0,W,H);
- const g3=c.createLinearGradient(0,0,W,0);g3.addColorStop(0,'rgba(0,0,0,.45)');g3.addColorStop(.25,'rgba(0,0,0,0)');g3.addColorStop(.75,'rgba(0,0,0,0)');g3.addColorStop(1,'rgba(0,0,0,.45)');c.fillStyle=g3;c.fillRect(0,0,W,H);
+ const g2=c.createLinearGradient(0,0,0,H*.3);g2.addColorStop(0,'rgba(0,0,0,.45)');g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.fillRect(0,0,W,H);
+ const g3=c.createLinearGradient(0,0,W,0);g3.addColorStop(0,'rgba(0,0,0,.3)');g3.addColorStop(.25,'rgba(0,0,0,0)');g3.addColorStop(.75,'rgba(0,0,0,0)');g3.addColorStop(1,'rgba(0,0,0,.3)');c.fillStyle=g3;c.fillRect(0,0,W,H);
  c.globalCompositeOperation='source-over'}
 function loop(){if(!run)return;step();draw();requestAnimationFrame(loop)}
 function at(x,y){const r=cv.getBoundingClientRect(),nx=x-r.left,ny=y-r.top;if(P.x>-900){P.vx=P.vx*.5+(nx-P.x)*.5;P.vy=P.vy*.5+(ny-P.y)*.5}P.x=nx;P.y=ny;P.on=1}
