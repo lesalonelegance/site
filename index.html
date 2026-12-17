@@ -445,9 +445,9 @@ addEventListener('resize',frame); frame();
 <script>(()=>{const sec=document.querySelector('.hair');if(!sec)return;const cv=sec.querySelector('canvas'),c=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLS=['#090605','#0f0a08','#16100c','#1e1611','#281d16','#33251c','#423024','#55402f'];
-let W,H,G=[],ST=[],run=false,t=0,K=18;const P={x:-999,y:-999,vx:0,vy:0,on:0};
+let W,H,G=[],ST=[],run=false,t=0,K=18,drawn=0;const P={x:-999,y:-999,vx:0,vy:0,on:0};
 function build(){const d=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
- const mob=W<700,ng=mob?46:Math.min(96,Math.round(W/14)),per=mob?11:14;G=[];ST=[];
+ const mob=W<700,ng=mob?40:Math.min(96,Math.round(W/14)),per=mob?8:12;G=[];ST=[];
  for(let i=0;i<ng;i++){const u=i/(ng-1),x0=W*(-.08+1.16*u),y0=-50-Math.cos((u-.5)*Math.PI)*30,len=H*(.92+Math.random()*.18),L=len/K,p=[];
   for(let k=0;k<=K;k++){const x=x0+Math.sin(k*.42+u*7)*8,y=y0+k*L;p.push({x,y,ox:x,oy:y})}G.push({p,L,ph:Math.random()*6.3})}
  for(let i=0;i<ng-1;i++)for(let j=0;j<per;j++){const r=Math.random();
@@ -484,7 +484,10 @@ sec.addEventListener('touchmove',e=>{const q=e.touches[0];at(q.clientX,q.clientY
 sec.addEventListener('touchend',()=>{P.x=P.y=-999},{passive:true});
 build();addEventListener('resize',()=>{if(Math.abs(sec.clientWidth-W)>40)build()});
 if(still){for(let i=0;i<120;i++)step();draw();return}
-new IntersectionObserver(([en])=>{const v=en.isIntersecting;if(v&&!run){run=true;loop()}run=v}).observe(sec)})();
+// start only after a real visitor scrolls or touches, so the page loads light
+let vis=false,woke=false;const go=()=>{if(vis&&woke&&!run){run=true;loop()}};
+['scroll','pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{woke=true;go()},{once:true,passive:true}));
+new IntersectionObserver(([en])=>{vis=en.isIntersecting;if(!vis)run=false;else{if(!drawn){drawn=1;(window.requestIdleCallback||setTimeout)(draw)}go()}}).observe(sec)})();
 </script>
 <script>(()=>{// salon hours 10h-20h every day, Fès time
 const h=+new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Casablanca',hour:'numeric',hour12:false}).format(new Date()),on=h>=10&&h<20;
