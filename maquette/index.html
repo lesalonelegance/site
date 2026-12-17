@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}
 .stage>*{position:absolute;inset:0;width:100%;height:100%}
 .cam>*{position:absolute;inset:0;width:100%;height:100%}
 .stage{-webkit-mask:linear-gradient(180deg,#000 72%,transparent);mask:linear-gradient(180deg,#000 72%,transparent)}
-@media (max-aspect-ratio:3/4){.stage{width:104vw;top:17svh;transform:translate(-50%,0)}}
+@media (max-aspect-ratio:3/4){.stage{width:104vw;top:10svh;transform:translate(-50%,0)}}
 .cam{animation:cam 24s ease-in-out 5s infinite alternate both}
 @keyframes cam{to{transform:scale(1.05) translateY(-1%)}}
 .photo{object-fit:cover;filter:brightness(.42) saturate(.8);-webkit-mask:linear-gradient(90deg,#000 45%,transparent 55%) 100% 0/220% 100% no-repeat;mask:linear-gradient(90deg,#000 45%,transparent 55%) 100% 0/220% 100% no-repeat;animation:wipe 1.6s cubic-bezier(.6,0,.25,1) 2.6s both,ignite 1.3s steps(1) 4s both}
@@ -188,6 +188,7 @@ section{position:relative}
 .hair-txt .hint{margin-top:18px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-l);animation:breathe 2.4s ease-in-out infinite}
 .hair::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(transparent,var(--night) 92%);pointer-events:none}
 .hair-txt{z-index:1}
+.open{display:inline-flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;letter-spacing:.08em;color:var(--cream)}.open::before{content:"";width:8px;height:8px;border-radius:8px;background:#5fd38a;box-shadow:0 0 10px #5fd38a}.open.closed::before{background:var(--rose);box-shadow:none}.open[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -207,6 +208,7 @@ section{position:relative}
     <h1>Salon de beauté à Fès, <em>depuis 2003</em></h1>
     <p>Un salon pour femmes au centre-ville, où l'on se sent comme à la maison.</p>
     <div class="cta"><a class="btn gold" href="tel:+212532359491">Appeler le salon</a><a class="btn" href="https://ig.me/m/lesalonfes.elegance">Réserver en DM</a></div>
+    <p class="open" hidden></p>
   </div>
   <button class="replay" id="replay" type="button">↺ Revoir l'intro</button>
 </section>
@@ -321,7 +323,7 @@ section{position:relative}
     <h2 class="big rv">Venez, <em>on vous attend.</em></h2>
     <div class="info">
       <div class="rv"><h3>Adresse</h3><p>19, Rue Abdelkrim Benjelloun<br>Immeuble Naser, Fès<br>À 1 min de l'Avenue des FAR</p><p style="margin-top:12px"><a href="https://share.google/95vQ137T0D1SVb2Rx">Itinéraire Google Maps →</a></p></div>
-      <div class="rv"><h3>Horaires</h3><p>Tous les jours<br>10h – 20h<br>Avec ou sans rendez-vous</p></div>
+      <div class="rv"><h3>Horaires</h3><p>Tous les jours<br>10h – 20h<br>Avec ou sans rendez-vous</p><p class="open" hidden></p></div>
       <div class="rv"><h3>Réserver</h3><p><a href="tel:+212532359491">05 32 35 94 91</a><br><a href="https://ig.me/m/lesalonfes.elegance">@lesalonfes.elegance</a></p></div>
     </div>
     <div class="foot">
@@ -408,5 +410,8 @@ build();addEventListener('resize',()=>{if(Math.abs(sec.clientWidth-W)>40)build()
 if(still){for(let i=0;i<120;i++)step();draw();return}
 new IntersectionObserver(([en])=>{const v=en.isIntersecting;if(v&&!run){run=true;loop()}run=v}).observe(sec)})();
 </script>
+<script>(()=>{// salon hours 10h-20h every day, Fès time
+const h=+new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Casablanca',hour:'numeric',hour12:false}).format(new Date()),on=h>=10&&h<20;
+document.querySelectorAll('.open').forEach(e=>{e.textContent=on?'Ouvert maintenant · jusqu’à 20h':h<10?'Fermé · ouvre à 10h':'Fermé · ouvre demain à 10h';e.classList.toggle('closed',!on);e.hidden=false})})();</script>
 </body>
 </html>
