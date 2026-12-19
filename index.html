@@ -544,7 +544,7 @@ addEventListener('resize',frame); frame();
 <script>(()=>{const sec=document.querySelector('.hair');if(!sec)return;const cv=sec.querySelector('canvas'),c=cv.getContext('2d');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLS=['#1a110c','#24170f','#2f1f15','#3b281b','#4a3322','#5c412c','#715238','#8a6746'];
-let W,H,G=[],ST=[],run=false,t=0,K=18,drawn=0;const P={x:-999,y:-999,vx:0,vy:0,on:0};
+let W,H,G=[],ST=[],run=false,t=0,K=18,drawn=0;const P={x:-999,y:-999,vx:0,vy:0,on:0,s:0};
 function build(){const d=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
  const mob=W<700,ng=mob?40:Math.min(96,Math.round(W/14)),per=mob?8:12;G=[];ST=[];
  for(let i=0;i<ng;i++){const u=i/(ng-1),x0=W*(-.08+1.16*u),y0=-50-Math.cos((u-.5)*Math.PI)*30,len=H*(.92+Math.random()*.18),L=len/K,p=[];
@@ -555,10 +555,10 @@ function build(){const d=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=sec
 function step(){t+=.016;const R=Math.max(80,W*.1),R2=R*R;
  for(const s of G){const p=s.p,wind=Math.sin(t*.8+s.ph)*.045+Math.sin(t*.31)*.035;
   for(let k=1;k<p.length;k++){const q=p[k],vx=(q.x-q.ox)*.962,vy=(q.y-q.oy)*.962;q.ox=q.x;q.oy=q.y;q.x+=vx+wind*k*.05;q.y+=vy+.4;
-   if(P.on){const dx=q.x-P.x,dy=q.y-P.y,d2=dx*dx+dy*dy;if(d2<R2){const f=1-d2/R2;q.x+=P.vx*f*.5+dx/R*f*3.2;q.y+=P.vy*f*.45+dy/R*f*1.2}}}
+   if(P.on){const dx=q.x-P.x,dy=q.y-P.y,d2=dx*dx+dy*dy;if(d2<R2){const f=1-d2/R2;q.x+=P.vx*f*.5+dx/R*f*(3.2+P.s*.25);q.y+=P.vy*f*.45+dy/R*f*1.2}}}
   for(let it=0;it<3;it++)for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,e=(d-s.L)/d;
    if(k===1){b.x-=dx*e;b.y-=dy*e}else{a.x+=dx*e*.5;a.y+=dy*e*.5;b.x-=dx*e*.5;b.y-=dy*e*.5}}}
- P.vx*=.8;P.vy*=.8;P.on=Math.max(0,P.on-.02)}
+ P.vx*=.8;P.vy*=.8;P.s*=.9;P.on=Math.max(0,P.on-.02)}
 function draw(){c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.lineCap='round';
  let cur=-1,path=null,lw=0,n=0;const flush=()=>{if(path){c.strokeStyle=COLS[cur];c.lineWidth=lw/n;c.stroke(path)}};
  const xs=new Float32Array(K+1),ys=new Float32Array(K+1);
@@ -576,11 +576,15 @@ function draw(){c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.
  const g3=c.createLinearGradient(0,0,W,0);g3.addColorStop(0,'rgba(0,0,0,.3)');g3.addColorStop(.25,'rgba(0,0,0,0)');g3.addColorStop(.75,'rgba(0,0,0,0)');g3.addColorStop(1,'rgba(0,0,0,.3)');c.fillStyle=g3;c.fillRect(0,0,W,H);
  c.globalCompositeOperation='source-over'}
 function loop(){if(!run)return;step();draw();requestAnimationFrame(loop)}
-function at(x,y){const r=cv.getBoundingClientRect(),nx=x-r.left,ny=y-r.top;if(P.x>-900){P.vx=P.vx*.5+(nx-P.x)*.5;P.vy=P.vy*.5+(ny-P.y)*.5}P.x=nx;P.y=ny;P.on=1}
-sec.addEventListener('pointermove',e=>at(e.clientX,e.clientY));
-sec.addEventListener('pointerleave',()=>{P.x=P.y=-999});
-sec.addEventListener('touchmove',e=>{const q=e.touches[0];at(q.clientX,q.clientY)},{passive:true});
-sec.addEventListener('touchend',()=>{P.x=P.y=-999},{passive:true});
+// speed comes from screen movement: on a phone the page scrolls with the finger, so canvas coords barely change
+let lx=null,ly=null;
+function at(x,y,touch){const r=cv.getBoundingClientRect();if(lx!==null){let mx=x-lx,my=y-ly;if(touch){mx*=1.8;my*=1.8;P.s=Math.min(30,Math.hypot(mx,my))}P.vx=P.vx*.5+mx*.5;P.vy=P.vy*.5+my*.5}lx=x;ly=y;P.x=x-r.left;P.y=y-r.top;P.on=1}
+const off=()=>{P.x=P.y=-999;lx=ly=null};
+sec.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')at(e.clientX,e.clientY)});
+sec.addEventListener('pointerleave',off);
+sec.addEventListener('touchstart',e=>{const q=e.touches[0];lx=null;at(q.clientX,q.clientY,1);P.s=14},{passive:true});
+sec.addEventListener('touchmove',e=>{const q=e.touches[0];at(q.clientX,q.clientY,1)},{passive:true});
+sec.addEventListener('touchend',off,{passive:true});sec.addEventListener('touchcancel',off,{passive:true});
 build();addEventListener('resize',()=>{if(Math.abs(sec.clientWidth-W)>40)build()});
 if(still){for(let i=0;i<120;i++)step();draw();return}
 // start only after a real visitor scrolls or touches, so the page loads light
