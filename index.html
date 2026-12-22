@@ -593,7 +593,7 @@ let vis=false,woke=false;const go=()=>{if(vis&&woke&&!run){run=true;loop()}};
 new IntersectionObserver(([en])=>{vis=en.isIntersecting;if(!vis)run=false;else{if(!drawn){drawn=1;(window.requestIdleCallback||setTimeout)(draw)}go()}}).observe(sec)})();
 </script>
 <script>(()=>{// salon hours 10h-20h every day, Fès time
-const h=+new Intl.DateTimeFormat('fr-FR',{timeZone:'Africa/Casablanca',hour:'numeric',hour12:false}).format(new Date()),on=h>=10&&h<20;
+const h=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',hour:'2-digit',hourCycle:'h23'}).format(new Date()),10),on=h>=10&&h<20;
 document.querySelectorAll('.open').forEach(e=>{e.textContent=on?'Ouvert maintenant · jusqu’à 20h':h<10?'Fermé · ouvre à 10h':'Fermé · ouvre demain à 10h';e.classList.toggle('closed',!on);e.hidden=false})})();</script>
 <script src="/chat-widget.js" defer></script>
 <script>(()=>{document.querySelectorAll('.prices .tab').forEach(t=>t.addEventListener('click',()=>{const w=t.closest('.prices');w.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));w.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p))}));
