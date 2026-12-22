@@ -545,7 +545,7 @@ addEventListener('resize',frame); frame();
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLS=['#1a110c','#24170f','#2f1f15','#3b281b','#4a3322','#5c412c','#715238','#8a6746'];
 let W,H,G=[],ST=[],run=false,t=0,K=18,drawn=0;const P={x:-999,y:-999,vx:0,vy:0,on:0,s:0};
-function build(){const d=Math.min(devicePixelRatio||1,2);W=sec.clientWidth;H=sec.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+function build(){W=sec.clientWidth;const d=Math.min(devicePixelRatio||1,W<700?1.5:2);H=sec.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
  const mob=W<700,ng=mob?40:Math.min(96,Math.round(W/14)),per=mob?8:12;G=[];ST=[];
  for(let i=0;i<ng;i++){const u=i/(ng-1),x0=W*(-.08+1.16*u),y0=-50-Math.cos((u-.5)*Math.PI)*30,len=H*(.92+Math.random()*.18),L=len/K,p=[];
   for(let k=0;k<=K;k++){const x=x0+Math.sin(k*.42+u*7)*8,y=y0+k*L;p.push({x,y,ox:x,oy:y})}G.push({p,L,ph:Math.random()*6.3})}
@@ -575,7 +575,8 @@ function draw(){c.globalCompositeOperation='source-over';c.clearRect(0,0,W,H);c.
  const g2=c.createLinearGradient(0,0,0,H*.3);g2.addColorStop(0,'rgba(0,0,0,.45)');g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.fillRect(0,0,W,H);
  const g3=c.createLinearGradient(0,0,W,0);g3.addColorStop(0,'rgba(0,0,0,.3)');g3.addColorStop(.25,'rgba(0,0,0,0)');g3.addColorStop(.75,'rgba(0,0,0,0)');g3.addColorStop(1,'rgba(0,0,0,.3)');c.fillStyle=g3;c.fillRect(0,0,W,H);
  c.globalCompositeOperation='source-over'}
-function loop(){if(!run)return;step();draw();requestAnimationFrame(loop)}
+// physics follows real time: slow phones skip frames, not speed
+let lt=0;function loop(n){if(!run){lt=0;return}const k=lt?Math.min(4,Math.max(1,Math.round((n-lt)/16.7))):1;lt=n;for(let i=0;i<k;i++)step();draw();requestAnimationFrame(loop)}
 // speed comes from screen movement: on a phone the page scrolls with the finger, so canvas coords barely change
 let lx=null,ly=null;
 function at(x,y,touch){const r=cv.getBoundingClientRect();if(lx!==null){let mx=x-lx,my=y-ly;if(touch){mx*=1.8;my*=1.8;P.s=Math.min(30,Math.hypot(mx,my))}P.vx=P.vx*.5+mx*.5;P.vy=P.vy*.5+my*.5}lx=x;ly=y;P.x=x-r.left;P.y=y-r.top;P.on=1}
@@ -588,7 +589,7 @@ sec.addEventListener('touchend',off,{passive:true});sec.addEventListener('touchc
 build();addEventListener('resize',()=>{if(Math.abs(sec.clientWidth-W)>40)build()});
 if(still){for(let i=0;i<120;i++)step();draw();return}
 // start only after a real visitor scrolls or touches, so the page loads light
-let vis=false,woke=false;const go=()=>{if(vis&&woke&&!run){run=true;loop()}};
+let vis=false,woke=false;const go=()=>{if(vis&&woke&&!run){run=true;requestAnimationFrame(loop)}};
 ['scroll','pointerdown','touchstart','keydown'].forEach(e=>addEventListener(e,()=>{woke=true;go()},{once:true,passive:true}));
 new IntersectionObserver(([en])=>{vis=en.isIntersecting;if(!vis)run=false;else{if(!drawn){drawn=1;(window.requestIdleCallback||setTimeout)(draw)}go()}}).observe(sec)})();
 </script>
